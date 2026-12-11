@@ -10,3 +10,5 @@ assert.equal(accountReturnPath('/account/organisation'),'/account/organisation')
 console.log('PASS: login preserves approved plan/PC selections and rejects external or invalid return destinations.');
 
 assert.equal(accountReturnPath("/remote"),"/remote");
+
+assert.equal(accountReturnPath("/account/downloads"),"/account/downloads");

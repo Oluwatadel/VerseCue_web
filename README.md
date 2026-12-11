@@ -91,3 +91,9 @@ npm run test:pwa
 The focused browser check `node tools/check-product-pages.cjs` verifies the current gallery, Remote/download navigation, protected Android download handling and responsive widths. Set `VERSECUE_TEST_URL`, `PLAYWRIGHT_MODULE` and `PLAYWRIGHT_CHROMIUM_EXECUTABLE` when needed. The older `tools/verify-web.cjs` includes historical campaign/branding assertions and is not the current release acceptance suite.
 
 Other `test:*` scripts in package.json cover licensing, billing, organisations, webhooks, email, support, installation analytics and updates. Browser capture is not physical Android/iPhone testing. This documentation update does not publish an APK, rebuild the Windows installer, migrate production or deploy the website.
+
+## Dashboard downloads
+
+Windows and Android downloads live at `/account/downloads`, linked from the account sidebar and overview. Public Download/Remote pages direct users there. The stable `/account/mobile-download` QR destination redirects inside the dashboard. Free account sign-in and organisation completion are still required.
+
+Downloads open a separate secure transfer tab so gateway redirects or failures never replace the dashboard. This top-level context preserves the existing browser-bound, SameSite-cookie handshake without proxying large files through Vercel or weakening gateway checks. A blocked popup offers an explicit Continue secure download link. Download preparation errors stay on the dashboard. No Worker deployment change is required.

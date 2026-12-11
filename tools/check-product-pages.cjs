@@ -26,20 +26,12 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'C:/Users/DELL/.ca
     if(route==='/remote') {
      await page.getByRole('heading',{name:'Connect in four steps'}).waitFor();
      assert.match(await page.locator('main').innerText(),/iPhone|iPad/);
-     const button=page.getByRole('button',{name:'Download Android APK'});
-     if(await button.count()) {
-      let requested=false;await page.route('**/api/download/mobile?prepare=1',r=>{requested=true;return r.fulfill({status:503,json:{error:'Test download unavailable'}})});
-      await button.click();await page.getByRole('alert').filter({hasText:'Test download unavailable'}).waitFor();assert.ok(requested);
-     } else assert.ok(await page.getByRole('button',{name:'Android download coming soon'}).isDisabled());
+     assert.equal(await page.getByRole('link',{name:'Download Android from your dashboard'}).getAttribute('href'),'/account/downloads');
     }
     if(route==='/download') await page.getByRole('link',{name:'Android download & pairing guide'}).waitFor();
     if(route!=='/') await page.screenshot({path:path.join(output,route.slice(1)+'-'+width+'.png'),fullPage:true});
    }
    assert.deepEqual(errors,[]);console.log('PASS product pages at '+width);await page.close();
   }
-  const guest=await browser.newPage();await guest.route('**/api/account',r=>r.fulfill({status:401,json:{error:'Sign in'}}));await guest.goto(base+'/remote');
-  assert.equal(await guest.getByRole('link',{name:'Create free account',exact:true}).getAttribute('href'),'/account/register?next=/remote');
-  assert.equal(await guest.getByRole('link',{name:'Already registered? Sign in'}).getAttribute('href'),'/account/login?next=/remote');
-  console.log('PASS guest download sign-in returns to Remote');await guest.close();
  } finally {await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});
