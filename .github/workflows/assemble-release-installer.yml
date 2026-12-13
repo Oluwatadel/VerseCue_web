@@ -1,0 +1,56 @@
+name: Assemble verified release installer
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Draft release tag
+        required: true
+        type: string
+      sha256:
+        description: Expected complete installer SHA256
+        required: true
+        type: string
+permissions:
+  contents: write
+concurrency:
+  group: installer-${{ inputs.tag }}
+  cancel-in-progress: false
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RELEASE_TAG: ${{ inputs.tag }}
+      EXPECTED_SHA256: ${{ inputs.sha256 }}
+    steps:
+      - name: Download and verify temporary transfer parts
+        run: |
+          python - <<'PY'
+          import hashlib,json,os,pathlib,re,subprocess
+          tag=os.environ['RELEASE_TAG']; expected=os.environ['EXPECTED_SHA256'].lower()
+          assert re.fullmatch(r'v[0-9.]+-build[0-9.]+',tag)
+          assert re.fullmatch(r'[a-f0-9]{64}',expected)
+          releases=json.loads(subprocess.check_output(['gh','api',f'repos/{os.environ["GH_REPO"]}/releases?per_page=100']))
+          release=next(r for r in releases if r['tag_name']==tag)
+          assert release['draft'],'Assembly is allowed only for unpublished drafts'
+          subprocess.run(['gh','release','download',tag,'--pattern','transfer-*'],check=True)
+          manifest=json.loads(pathlib.Path('transfer-manifest.json').read_text())
+          assert manifest['sha256']==expected and manifest['name']=='verseVIO-Setup-win-x64.exe'
+          complete=hashlib.sha256(); total=0
+          with open(manifest['name'],'wb') as output:
+              for number,part in enumerate(manifest['parts']):
+                  assert part['name']==f'transfer-installer-{number:04d}.part'
+                  data=pathlib.Path(part['name']).read_bytes()
+                  assert len(data)==part['bytes'] and hashlib.sha256(data).hexdigest()==part['sha256']
+                  output.write(data);complete.update(data);total+=len(data)
+          assert total==manifest['bytes'] and complete.hexdigest()==expected
+          subprocess.run(['gh','release','upload',tag,manifest['name'],'--clobber'],check=True)
+          pages=json.loads(subprocess.check_output(['gh','api',f'repos/{os.environ["GH_REPO"]}/releases/{release["id"]}/assets?per_page=100','--paginate','--slurp']))
+          asset=next(a for page in pages for a in page if a['name']==manifest['name'])
+          assert asset['state']=='uploaded' and asset['size']==total and asset['digest']=='sha256:'+expected
+          for name in [p['name'] for p in manifest['parts']]+['transfer-manifest.json']:
+              subprocess.run(['gh','release','delete-asset',tag,name,'--yes'],check=True)
+          print('Complete installer verified and temporary transfer parts removed: '+expected)
+          PY
