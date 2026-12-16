@@ -1,7 +1,8 @@
 name = "versevio-downloads"
 main = "worker.mjs"
-compatibility_date = "2026-11-17"
+compatibility_date = "2026-11-19"
 workers_dev = true
+preview_urls = false
 # Preserve other dashboard-managed configuration; installer origins are declared below.
 keep_vars = true
 
@@ -15,3 +16,9 @@ MOBILE_ANDROID_DOWNLOAD_URL = "https://github.com/Oluwatadel/VerseCue_web/releas
 # Use the same secret in Vercel. Wrangler deployments preserve existing secrets.
 # Vercel only:
 # DOWNLOAD_GATEWAY_URL=https://versevio-downloads.airisitconsult.workers.dev/
+
+[observability]
+enabled = true
+
+[observability.logs]
+enabled = true
