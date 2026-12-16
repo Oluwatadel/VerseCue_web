@@ -24,6 +24,11 @@ export default {async fetch(request,env){try{
  const nativeUpdate=url.pathname==='/update/verseVIO-Setup.exe';const kind=nativeUpdate?'windows':url.pathname==='/download/windows'?'windows':url.pathname==='/download/android'?'android':null;if(!kind)return denied('Not found',404);
  const grant=await verify(nativeUpdate?(request.headers.get('authorization')?.replace(/^Bearer /i,'')||''):cookie(request,'__Host-vvio-download'),env.DOWNLOAD_GATEWAY_SECRET);if(!grant||grant.kind!==kind)return denied('Sign in on the website and start your download again.');
  const origin=new URL(kind==='windows'?env.WINDOWS_DOWNLOAD_URL:env.MOBILE_ANDROID_DOWNLOAD_URL);if(origin.protocol!=='https:'||origin.username||origin.password)return denied('Installer not configured',503);
+ // Customer downloads follow the current release even if a retired tag remains configured.
+ // Native updater requests retain their configured origin for hash verification.
+ if(!nativeUpdate&&origin.hostname==='github.com'&&/^\/Oluwatadel\/VerseCue_web\/releases\/(?:download\/[^/]+|latest\/download)\/[^/]+$/i.test(origin.pathname)){
+  origin.pathname='/Oluwatadel/VerseCue_web/releases/latest/download/'+(kind==='windows'?'verseVIO-Setup-win-x64.exe':'verseVIO-Remote.apk');origin.search='';origin.hash='';
+ }
  const forward=new Headers();const range=request.headers.get('range');if(range){if(!/^bytes=\d+-\d*$/.test(range))return denied('Unsupported range',416);forward.set('Range',range);}const ifRange=request.headers.get('if-range');if(ifRange)forward.set('If-Range',ifRange);
  const upstream=await fetch(origin,{method:request.method,headers:forward,redirect:'follow'});
  if(![200,206,416].includes(upstream.status)){await upstream.body?.cancel();return denied('Installer temporarily unavailable',502);}

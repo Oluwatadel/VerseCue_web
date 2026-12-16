@@ -6,6 +6,10 @@ on:
         description: Draft release tag
         required: true
         type: string
+      reuse_from:
+        description: Optional published release to copy unchanged runtime assets from
+        required: false
+        type: string
       sha256:
         description: Expected complete installer SHA256
         required: true
@@ -23,6 +27,7 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
       RELEASE_TAG: ${{ inputs.tag }}
+      REUSE_FROM: ${{ inputs.reuse_from }}
       EXPECTED_SHA256: ${{ inputs.sha256 }}
     steps:
       - name: Download and verify temporary transfer parts
@@ -52,5 +57,17 @@ jobs:
           assert asset['state']=='uploaded' and asset['size']==total and asset['digest']=='sha256:'+expected
           for name in [p['name'] for p in manifest['parts']]+['transfer-manifest.json']:
               subprocess.run(['gh','release','delete-asset',tag,name,'--yes'],check=True)
+          source=os.environ.get('REUSE_FROM','')
+          if source:
+              assert source!=tag and re.fullmatch(r'v[0-9.]+-build[0-9.]+',source)
+              old=next(r for r in releases if r['tag_name']==source)
+              assert not old['draft'],'Only published assets may be reused'
+              subprocess.run(['gh','release','download',source,'--pattern','*.bin','--pattern','*.apk','--pattern','*.sha256','--dir','reuse'],check=True)
+              from concurrent.futures import ThreadPoolExecutor
+              def copy_asset(path):
+                  subprocess.run(['gh','release','upload',tag,str(path),'--clobber'],check=True,timeout=300)
+              with ThreadPoolExecutor(max_workers=8) as pool:
+                  list(pool.map(copy_asset,pathlib.Path('reuse').iterdir()))
+              print('Copied published runtime and mobile assets; final release validation must check all digests.')
           print('Complete installer verified and temporary transfer parts removed: '+expected)
           PY
