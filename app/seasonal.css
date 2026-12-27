@@ -1,0 +1,20 @@
+/* Static seasonal accents: no snowfall loops, extra media, or animation timers. */
+html[data-christian-season=christmas]{--canvas:#071b17;--surface:#132e27;--surface-raised:#1c3b30;--line:rgba(212,230,201,.2);--ink:#fff5e6;--muted:#c4d7ca;--quiet:#a8c2b4;--gold:#f0cb80;--blue:#c4e1cf}
+html[data-christian-season=advent],html[data-christian-season=lent]{--canvas:#171126;--surface:#2a213b;--surface-raised:#372c49;--line:rgba(213,192,234,.2);--ink:#f6f0fd;--muted:#cdbfda;--gold:#e9c981;--blue:#dfc7f0}
+html[data-christian-season=easter]{--canvas:#102332;--surface:#20394a;--surface-raised:#2c4757;--line:rgba(218,232,235,.2);--ink:#fff8e9;--muted:#c5d6df;--gold:#f3d590;--blue:#c6e3dd}
+html[data-christian-season=pentecost]{--canvas:#241219;--surface:#3c2328;--surface-raised:#4c2c31;--line:rgba(241,209,186,.2);--ink:#fff1e8;--muted:#dcc0bd;--gold:#f0c37e;--blue:#eed1b2}
+html[data-christian-season]:not([data-christian-season=default]) body{background:radial-gradient(ellipse at 90% 0,rgba(228,189,105,.12),transparent 45rem),var(--canvas)}
+html[data-christian-season]:not([data-christian-season=default]) .site-header{background:var(--canvas);border-bottom-color:var(--line)}
+html[data-christian-season]:not([data-christian-season=default]) .site-footer{background:linear-gradient(180deg,var(--surface),var(--canvas))}
+html[data-christian-season]:not([data-christian-season=default]) .glass{background:linear-gradient(135deg,var(--surface-raised),var(--surface))}
+html[data-christian-season=christmas] .hero-title span{color:#f2d28e;text-shadow:0 4px 28px rgba(240,203,128,.12)}
+html[data-christian-season=christmas] .btn-primary{background:linear-gradient(135deg,#a74148,#7c2432);border-color:#c87973;color:#fff5e8}
+html[data-christian-season=christmas] .btn-primary:hover{background:#a5424d}
+html[data-christian-season=christmas] .hero-panel{border-color:rgba(240,203,128,.4)}
+.season-banner{background:var(--surface);border-bottom:1px solid var(--line);color:var(--ink)}
+.season-banner-active{background:linear-gradient(110deg,#12382b,#0b261f 58%,#4d2027);border-bottom:1px solid rgba(240,203,128,.4)}
+html:not([data-christian-season=christmas]) .season-banner-active{background:linear-gradient(110deg,var(--surface-raised),var(--surface))}
+.season-banner-inner{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding-block:.85rem}
+.season-greeting{display:flex;align-items:center;gap:.8rem;min-width:0}.season-greeting strong{font-family:Georgia,serif;font-size:1.25rem;color:var(--gold);font-weight:500}.season-greeting span:not(.season-star){display:block;font-size:.78rem;color:var(--muted);margin-top:.15rem}.season-star{font-size:2rem;color:var(--gold);line-height:1}
+.season-choice{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;font-size:.75rem}.season-choice label{color:var(--muted)}.season-choice select,.season-choice button{border:1px solid var(--line);background:var(--canvas);color:var(--ink);padding:.5rem .65rem;border-radius:.5rem;max-width:100%}.season-choice button{cursor:pointer}.season-choice button:hover{border-color:var(--gold)}
+@media(max-width:760px){.season-banner-inner{align-items:flex-start;flex-direction:column;gap:.7rem}.season-greeting strong{font-size:1.1rem}.season-choice{width:100%}.season-choice select{flex:1;min-width:0}.season-choice label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}}

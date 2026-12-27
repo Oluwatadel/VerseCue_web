@@ -54,3 +54,5 @@ artifacts/
 
 # Local build and test output (never production audit storage)
 *.log
+
+/.next-seasonal-review/

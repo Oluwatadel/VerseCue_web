@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import "./seasonal.css";
 import {CountdownClock} from "./components/ExpiryCountdown";
 import { PRODUCT } from "../lib/product";
 
