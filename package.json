@@ -27,7 +27,8 @@
     "test:downloads": "tsx tools/check-download-access.ts",
     "test:installations": "tsx tools/check-installation-analytics.ts",
     "test:support": "tsx tools/check-support.ts",
-    "test:pwa": "node tools/check-pwa.mjs"
+    "test:pwa": "node tools/check-pwa.mjs",
+    "test:appearance": "tsx tools/check-appearance.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1166.0",

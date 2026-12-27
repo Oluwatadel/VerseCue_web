@@ -1,3 +1,4 @@
+import SeasonalAppearance from './components/SeasonalAppearance';
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import "./seasonal.css";
@@ -67,7 +68,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body><CountdownClock>{children}</CountdownClock></body>
+      <body><SeasonalAppearance/><CountdownClock>{children}</CountdownClock></body>
     </html>
   );
 }
