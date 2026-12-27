@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import PasswordInput from "../../components/PasswordInput";
 
 import { FormEvent, Suspense, useState } from "react";
@@ -69,6 +70,8 @@ function LoginForm() {
             {loading ? "Signing in..." : "Sign In"}
           </button>
         </form>
+
+        <p className="mt-5 text-center text-sm text-slate-500">Using verseVIO for your church? <Link href="/account/login" className="underline">User login</Link> · <Link href="/login" className="underline">All sign-in options</Link></p>
 
         {error && (
           <p

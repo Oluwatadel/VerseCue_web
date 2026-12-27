@@ -105,3 +105,7 @@ Download origin URLs must survive release rotation. Set `WINDOWS_DOWNLOAD_URL` i
 Admin → Appearance is the only seasonal editor. Its protected API saves a revisioned policy in PostgreSQL; public pages and desktop apps read the cosmetic policy from GET /api/site/appearance. Public visitors and desktop operators have no seasonal selector. The former public seasonal banner is removed entirely. Christmas adds a cap to verseVIO logos. Automatic Christmas runs December 1–January 6 and returns to default on January 7. Manual seasons stay until the administrator changes them. Base desktop themes and audience content are preserved.
 
 Before deploying, run `npm run db:migrate` against the configured website database to add `020-site-appearance.sql`. No new environment variables are needed. Website clients refresh every five minutes and on focus; desktop clients every two minutes and on focus. A last-successful cosmetic policy is cached locally for offline use. This is separate from account/subscription entitlements. Run `npm run test:appearance` and `npm run test:migrations` for validation.
+
+
+## Browser sign-in options
+`/login` offers separate User and Admin login entry points. These roles use independent cookies and can coexist. Two different user accounts can be used concurrently through separate browser profiles or a normal and private window. Ordinary tabs in one profile share the user session; this update does not add per-tab user sessions or store authentication tokens in local storage.

@@ -44,7 +44,7 @@ export default function Navbar() {
   }, [pathname]);
   const links = [...NAV_LINKS, signedIn
     ? {href: "/account", label: "Dashboard"}
-    : {href: "/account/login", label: "Login"}];
+    : {href: "/login", label: "Login"}];
 
   return (
     <header className="site-header sticky top-0 z-50 border-b border-slate-200 bg-white">
