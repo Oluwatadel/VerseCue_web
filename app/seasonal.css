@@ -12,3 +12,45 @@ html[data-christian-season=christmas] .btn-primary{background:linear-gradient(13
 html[data-christian-season=christmas] .btn-primary:hover{background:#a5424d}
 html[data-christian-season=christmas] .hero-panel{border-color:rgba(240,203,128,.4)}
 .versevio-brand-icon{position:relative;display:inline-flex;flex-shrink:0;isolation:isolate}.versevio-christmas-cap{display:none;position:absolute;z-index:2;pointer-events:none;width:100%;height:auto;left:12%;top:-39%;transform:rotate(12deg)}html[data-christian-season=christmas] .versevio-christmas-cap,[data-season-preview=christmas] .versevio-christmas-cap{display:block}.season-admin-preview:not([data-season-preview=christmas]) .versevio-christmas-cap{display:none!important}
+
+html[data-christian-season=newyear]{--canvas:#08182b;--surface:#162c44;--surface-raised:#203c56;--ink:#fff7df;--muted:#c2d3e6;--gold:#efcd82;--blue:#b4e2dd}
+
+.season-ornament{display:none;position:absolute;pointer-events:none;z-index:2;width:135%;height:135%;left:-17.5%;top:-17.5%;object-fit:contain}.versevio-season-year{display:none;position:absolute;z-index:3;bottom:-12%;left:10%;width:80%;text-align:center;font-size:8px;line-height:1.2;font-weight:800;color:#102238}.versevio-season-year::after{content:var(--season-year,"")}
+html[data-christian-season=newyear] .season-ornament-newyear,[data-season-preview=newyear] .season-ornament-newyear{display:block}
+html[data-christian-season=advent] .season-ornament-advent,[data-season-preview=advent] .season-ornament-advent{display:block}
+html[data-christian-season=lent] .season-ornament-lent,[data-season-preview=lent] .season-ornament-lent{display:block}
+html[data-christian-season=easter] .season-ornament-easter,[data-season-preview=easter] .season-ornament-easter{display:block}
+html[data-christian-season=pentecost] .season-ornament-pentecost,[data-season-preview=pentecost] .season-ornament-pentecost{display:block}
+[data-season-preview] .season-ornament{display:none!important}
+[data-season-preview=newyear] .season-ornament-newyear{display:block!important}
+[data-season-preview=advent] .season-ornament-advent{display:block!important}
+[data-season-preview=lent] .season-ornament-lent{display:block!important}
+[data-season-preview=easter] .season-ornament-easter{display:block!important}
+[data-season-preview=pentecost] .season-ornament-pentecost{display:block!important}
+html[data-christian-season=newyear] .versevio-season-year,[data-season-preview=newyear] .versevio-season-year{display:block}[data-season-preview]:not([data-season-preview=newyear]) .versevio-season-year{display:none!important}
+html[data-christian-season=christmas] .hero-panel.glass,[data-season-preview=christmas]{background-image:url("/seasons/christmas.svg");background-repeat:no-repeat;background-position:right 12px top 12px;background-size:190px}
+html[data-christian-season=christmas] .site-header{border-bottom:2px solid var(--gold);background-image:url("/seasons/christmas.svg");background-repeat:no-repeat;background-position:right 3% center;background-size:110px}
+html[data-christian-season=advent] .hero-panel.glass,[data-season-preview=advent]{background-image:url("/seasons/advent.svg");background-repeat:no-repeat;background-position:right 12px top 12px;background-size:190px}
+html[data-christian-season=advent] .site-header{border-bottom:2px solid var(--gold);background-image:url("/seasons/advent.svg");background-repeat:no-repeat;background-position:right 3% center;background-size:110px}
+html[data-christian-season=lent] .hero-panel.glass,[data-season-preview=lent]{background-image:url("/seasons/lent.svg");background-repeat:no-repeat;background-position:right 12px top 12px;background-size:190px}
+html[data-christian-season=lent] .site-header{border-bottom:2px solid var(--gold);background-image:url("/seasons/lent.svg");background-repeat:no-repeat;background-position:right 3% center;background-size:110px}
+html[data-christian-season=easter] .hero-panel.glass,[data-season-preview=easter]{background-image:url("/seasons/easter.svg");background-repeat:no-repeat;background-position:right 12px top 12px;background-size:190px}
+html[data-christian-season=easter] .site-header{border-bottom:2px solid var(--gold);background-image:url("/seasons/easter.svg");background-repeat:no-repeat;background-position:right 3% center;background-size:110px}
+html[data-christian-season=pentecost] .hero-panel.glass,[data-season-preview=pentecost]{background-image:url("/seasons/pentecost.svg");background-repeat:no-repeat;background-position:right 12px top 12px;background-size:190px}
+html[data-christian-season=pentecost] .site-header{border-bottom:2px solid var(--gold);background-image:url("/seasons/pentecost.svg");background-repeat:no-repeat;background-position:right 3% center;background-size:110px}
+html[data-christian-season=newyear] .hero-panel.glass,[data-season-preview=newyear]{background-image:url("/seasons/newyear.svg");background-repeat:no-repeat;background-position:right 12px top 12px;background-size:190px}
+html[data-christian-season=newyear] .site-header{border-bottom:2px solid var(--gold);background-image:url("/seasons/newyear.svg");background-repeat:no-repeat;background-position:right 3% center;background-size:110px}
+html[data-christian-season]:not([data-christian-season=default]) .glass{border-top:2px solid color-mix(in srgb,var(--gold) 45%,transparent)}
+
+.seasonal-hero-caption{display:none;font-size:12px;font-weight:700;letter-spacing:.12em;color:var(--gold);margin:0 0 16px}html[data-christian-season]:not([data-christian-season=default]) .seasonal-hero-caption{display:block}html[data-christian-season=newyear] .seasonal-hero-caption::after{content:"BLESSED NEW YEAR " var(--season-year)}
+html[data-christian-season=christmas] .seasonal-hero-caption::after{content:"CHRISTMAS · JOY TO THE WORLD"}
+html[data-christian-season=advent] .seasonal-hero-caption::after{content:"ADVENT · A SEASON OF HOPE"}
+html[data-christian-season=lent] .seasonal-hero-caption::after{content:"LENT · REFLECT. RENEW. RETURN"}
+html[data-christian-season=easter] .seasonal-hero-caption::after{content:"EASTER · HE IS RISEN"}
+html[data-christian-season=pentecost] .seasonal-hero-caption::after{content:"PENTECOST · ONE SPIRIT. ONE CHURCH"}
+html[data-christian-season=christmas] .hero-panel.glass{background-image:url("/seasons/christmas.svg"),linear-gradient(135deg,var(--surface-raised),var(--surface));background-size:68px,cover;background-position:right 10px top 3px,center;background-repeat:no-repeat}
+html[data-christian-season=newyear] .hero-panel.glass{background-image:url("/seasons/newyear.svg"),linear-gradient(135deg,var(--surface-raised),var(--surface));background-size:68px,cover;background-position:right 10px top 3px,center;background-repeat:no-repeat}
+html[data-christian-season=advent] .hero-panel.glass{background-image:url("/seasons/advent.svg"),linear-gradient(135deg,var(--surface-raised),var(--surface));background-size:68px,cover;background-position:right 10px top 3px,center;background-repeat:no-repeat}
+html[data-christian-season=lent] .hero-panel.glass{background-image:url("/seasons/lent.svg"),linear-gradient(135deg,var(--surface-raised),var(--surface));background-size:68px,cover;background-position:right 10px top 3px,center;background-repeat:no-repeat}
+html[data-christian-season=easter] .hero-panel.glass{background-image:url("/seasons/easter.svg"),linear-gradient(135deg,var(--surface-raised),var(--surface));background-size:68px,cover;background-position:right 10px top 3px,center;background-repeat:no-repeat}
+html[data-christian-season=pentecost] .hero-panel.glass{background-image:url("/seasons/pentecost.svg"),linear-gradient(135deg,var(--surface-raised),var(--surface));background-size:68px,cover;background-position:right 10px top 3px,center;background-repeat:no-repeat}

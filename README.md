@@ -109,3 +109,9 @@ Before deploying, run `npm run db:migrate` against the configured website databa
 
 ## Browser sign-in options
 `/login` offers separate User and Admin login entry points. These roles use independent cookies and can coexist. Two different user accounts can be used concurrently through separate browser profiles or a normal and private window. Ordinary tabs in one profile share the user session; this update does not add per-tab user sessions or store authentication tokens in local storage.
+
+## Seasonal branding and online year
+
+Admin → Appearance manages Default, automatic Christmas/New Year, Christmas, New Year, Advent, Lent, Easter and Pentecost. Each season includes a distinct static logo ornament and complementary accents; Default restores normal branding. Automatic New Year takes priority December 31–January 3 inside the existing Christmas window (December 1–January 6). The connected website supplies `serverTime`; older servers can supply the HTTP Date header. New Year shows the coming year during December and the current year afterward. Offline clients retain their last verified calendar value. This cosmetic clock never changes licensing or subscription expiry.
+
+Website migration `021-newyear-appearance.sql` expands only the appearance-mode constraint. It is registered in the normal migration runner; it was applied separately to the configured database without changing the published season. No new environment variable or calendar API key is required. Website deployment and updated desktop/mobile builds are needed to deliver the new visuals to installed clients.

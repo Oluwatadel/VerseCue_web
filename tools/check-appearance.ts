@@ -5,6 +5,7 @@ import {AppearanceService,appearanceMode} from '../lib/appearance-service';
 import type {LicensingDb,Statement} from '../lib/licensing-db';
 async function main(){const pg=new PGlite();let checks=0;const check=(value:unknown,label:string)=>{assert.ok(value,label);checks++;console.log('PASS '+label);};try{
  await pg.exec(await readFile('db/020-site-appearance.sql','utf8'));await pg.exec(await readFile('db/020-site-appearance.sql','utf8'));
+ await pg.exec(await readFile('db/021-newyear-appearance.sql','utf8'));await pg.exec(await readFile('db/021-newyear-appearance.sql','utf8'));
  const db:LicensingDb={query:async(text,values=[]) => (await pg.query(text,values)).rows as any[],transaction:async(items:Statement[])=>pg.transaction(async tx=>{const result:any[]=[];for(const item of items)result.push((await tx.query(item.text,item.values||[])).rows);return result;})};
  const service=new AppearanceService(db);check((await service.read()).mode==='auto','Initial server policy is automatic Christmas');
  for(const value of [null,{},[],true,123,'private','<script>'])assert.throws(()=>appearanceMode(value));check(true,'Invalid policies are rejected before saving');
@@ -17,6 +18,7 @@ async function main(){const pg=new PGlite();let checks=0;const check=(value:unkn
  const route=await readFile('app/api/admin/appearance/route.ts','utf8');check((route.match(/await admin\(request\)/g)||[]).length===2,'Both administrator read and write use the existing admin gate');
  const publicRoute=await readFile('app/api/site/appearance/route.ts','utf8');check(publicRoute.includes('function GET')&&!/function (PUT|POST|DELETE|PATCH)/.test(publicRoute),'The public desktop/site feed is read-only');
  check((await readFile('app/components/Logo.tsx','utf8')).includes('/christmas-cap.svg'),'Shared logos carry the decorative Christmas cap');
+ const previous=await service.read();const newyear=await service.save('newyear',previous.revision);check(newyear.mode==='newyear','New Year persists under the expanded database constraint');check(Number.isFinite(Date.parse(newyear.serverTime)),'Public cosmetic policy includes the online server calendar');
  console.log(checks+' appearance checks passed');
 }finally{await pg.close();}}
 main().catch(error=>{console.error(error);process.exit(1);});
