@@ -54,3 +54,11 @@ html[data-christian-season=advent] .hero-panel.glass{background-image:url("/seas
 html[data-christian-season=lent] .hero-panel.glass{background-image:url("/seasons/lent.svg"),linear-gradient(135deg,var(--surface-raised),var(--surface));background-size:68px,cover;background-position:right 10px top 3px,center;background-repeat:no-repeat}
 html[data-christian-season=easter] .hero-panel.glass{background-image:url("/seasons/easter.svg"),linear-gradient(135deg,var(--surface-raised),var(--surface));background-size:68px,cover;background-position:right 10px top 3px,center;background-repeat:no-repeat}
 html[data-christian-season=pentecost] .hero-panel.glass{background-image:url("/seasons/pentecost.svg"),linear-gradient(135deg,var(--surface-raised),var(--surface));background-size:68px,cover;background-position:right 10px top 3px,center;background-repeat:no-repeat}
+
+/* Published appearance covers account/admin surfaces as well as the public site. */
+html[data-christian-season]:not([data-christian-season=default]) :is(.admin-workspace,.account-workspace){background:radial-gradient(ellipse at 100% 0,rgba(228,189,105,.09),transparent 45rem),var(--canvas)}
+html[data-christian-season]:not([data-christian-season=default]) .workspace-sidebar{background:linear-gradient(160deg,var(--surface),var(--canvas));border-color:var(--line)}
+html[data-christian-season]:not([data-christian-season=default]) .workspace-header{background:var(--surface);border-color:var(--line)}
+html[data-christian-season]:not([data-christian-season=default]) .input{background:var(--canvas);color:var(--ink);border-color:var(--line)}
+html[data-christian-season]:not([data-christian-season=default]) .table-scroll{background:var(--surface)}
+html[data-christian-season]:not([data-christian-season=default]) .data-table th{background:var(--surface-raised);color:var(--muted)}
