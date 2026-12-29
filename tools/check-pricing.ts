@@ -30,6 +30,7 @@ async function main(){const pg=new PGlite();let checks=0;const check=(value:unkn
  });
  const billing=new BillingService(db,licensing,provider,undefined,false,true);check((await billing.state(web.session)).plans[0].amount===720000,'authenticated billing state uses saved rates');
  await assert.rejects(()=>billing.checkout(web.session,'monthly',false,1,600000),(e:any)=>e instanceof LicenseError&&e.status===409);check(!initialized,'stale customer quote rejected before provider initialization');
+ for(const amount of [1,719999,720001,99999999,'720000'])await assert.rejects(()=>billing.checkout(web.session,'monthly',false,1,amount),(e:any)=>e.status===409);check(!initialized,'Underpayments, overpayments and string amounts are rejected before checkout');
  await billing.checkout(web.session,'monthly',false,1,720000);const original=lastReference;check(initialized.amount===720000,'checkout calculates amount using database rates');
  rates.individual.monthly=7500;current=await service.save(rates,current.revision);
  await assert.rejects(()=>billing.checkout(web.session,'monthly',false,1,750000),(e:any)=>e.status===409);check(true,'pending checkout with a different price cannot be silently reused');

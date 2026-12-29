@@ -1,4 +1,9 @@
 export const paymentStatuses:Record<string,{label:string;detail:string;style:string}>={
+ failed:{label:'Payment failed',detail:'Provider reported failure. No paid access granted.',style:'text-red-700 bg-red-400/10'},
+ abandoned:{label:'Checkout abandoned',detail:'No successful payment confirmed.',style:'text-slate-700 bg-slate-100'},
+ 'checkout-error':{label:'Checkout preparation error',detail:'Outcome unknown; check status.',style:'text-amber-800 bg-amber-400/10'},
+ 'verification-error':{label:'Verification unavailable',detail:'Outcome unknown; retry verification.',style:'text-amber-800 bg-amber-400/10'},
+ mismatch:{label:'Payment mismatch',detail:'Payment did not match the saved order.',style:'text-red-700 bg-red-400/10'},
  test:{label:'Test payment verified',detail:'Sandbox payment only. No real money was charged and no live AI access was activated.',style:'text-blue-700 bg-blue-50'},
  paid:{label:'Payment verified',detail:'Payment was confirmed. AI access follows your current licence or organisation settings.',style:'text-emerald-700 bg-emerald-400/10'},
  review:{label:'Support review needed',detail:'Payment was received, but a computer-count change needs review before access can be updated.',style:'text-amber-800 bg-amber-400/10'},

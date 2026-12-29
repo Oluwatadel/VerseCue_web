@@ -22,6 +22,7 @@
     "test:subscriptions": "tsx tools/check-subscriptions.ts",
     "test:email-delivery": "tsx tools/check-email-delivery.ts",
     "test:reporting": "tsx tools/check-account-reporting.ts",
+    "test:payment-reporting": "tsx tools/check-payment-reporting.ts",
     "test:test-reports": "tsx tools/check-test-reports.ts",
     "test:audit": "tsx tools/check-audit.ts",
     "test:updates": "tsx tools/check-update-feed.ts",

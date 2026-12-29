@@ -9,6 +9,9 @@ import {EmailService} from "./email-service";
 export class ReversedPaymentError extends LicenseError {constructor(){super(409,"This payment was refunded or disputed. Contact support.");}}
 export class BillingService {
  constructor(private db:LicensingDb,private licensing:LicensingService,private provider=new Paystack(),private mail=new EmailService(db),private allowTestActivation=process.env.BILLING_ALLOW_TEST_ACTIVATION==='1'&&process.env.NODE_ENV!=='production',private allowTestCheckout=process.env.BILLING_ALLOW_TEST_CHECKOUT==='1'||allowTestActivation){}
+ private async observe(reference:string,accountId:string,stage:string,status:string,detail=''){
+  await this.db.query('INSERT INTO vc_payment_observations(id,reference,account_id,mode,stage,status,detail) VALUES($1,$2,$3,$4,$5,$6,$7)',[randomUUID(),reference,accountId,this.provider.mode,stage,status,detail]);
+ }
  private async webAccount(token:string){const account=await this.licensing.account(token);if(account.session_kind!=="web")throw new LicenseError(401,"Sign in on the website to manage payments.");return account;}
  private async currentPlan(account:Row){
   if(!account.licenses.some((l:Row)=>l.status==='active'&&(!l.expires_at||new Date(l.expires_at).getTime()>Date.now())))return null;
@@ -68,9 +71,10 @@ export class BillingService {
    const result=await this.provider.call('/transaction/initialize',{email:account.email,amount:plan.amount,currency:'NGN',reference,callback_url:siteOrigin()+'/api/billing/callback',...(planCode?{plan:planCode,channels:['card']}:{}),metadata:{accountId:account.id,planId:plan.id,autoRenew,computerCount:plan.computerCount}});
    const url=Paystack.checkoutUrl(result.authorization_url);
    if(result.reference!==reference)throw new LicenseError(503,"Unexpected checkout reference.");
-   await this.db.query("UPDATE vc_billing_orders SET authorization_url=$2 WHERE reference=$1",[reference,url]);return {url};
+   await this.db.query("UPDATE vc_billing_orders SET authorization_url=$2 WHERE reference=$1",[reference,url]);await this.observe(reference,account.id,'checkout','pending','Checkout prepared. Payment is not confirmed.');return {url};
   }catch(error){
    // Keep uncertain initializations pending: the provider may still have created it.
+   await this.observe(reference,account.id,'checkout','checkout-error','Checkout preparation failed or timed out. Payment status is unknown; verify before retrying.');
    if(error instanceof LicenseError)throw error;throw new LicenseError(503,"Could not prepare checkout. Please retry.");
   }
  }
@@ -83,6 +87,16 @@ export class BillingService {
   if(!order?.authorization_url)throw new LicenseError(409,'This checkout is unavailable or expired. Choose a plan to start a new checkout.');
   await this.checkPlanPurchase(account,order.plan_id);
   return {url:Paystack.checkoutUrl(order.authorization_url)};
+ }
+ async reconcile(limit=3){
+  if(!this.provider.configured)return {checked:0,deferred:true};
+  const rows=await this.db.query(`SELECT o.reference FROM vc_billing_orders o
+   WHERE o.mode=$1 AND o.status IN ('pending','expired') AND o.created_at<now()-interval '2 minutes' AND o.created_at>now()-interval '30 days'
+   AND NOT EXISTS(SELECT 1 FROM vc_payment_receipts p WHERE p.reference=o.reference)
+   AND NOT EXISTS(SELECT 1 FROM vc_payment_observations v WHERE v.reference=o.reference AND v.created_at>now()-interval '10 minutes')
+   ORDER BY (SELECT max(created_at) FROM vc_payment_observations v WHERE v.reference=o.reference) ASC NULLS FIRST,o.created_at LIMIT $2`,[this.provider.mode,Math.max(1,Math.min(5,limit))]);
+  let checked=0;for(const row of rows){try{await this.confirm(row.reference);}catch{/* Observed failures are recorded; uncertain results remain unconfirmed. */}checked++;}
+  return {checked,deferred:false};
  }
  private async seatPlan(plan:NonNullable<ReturnType<typeof quotePlan>>){
   const [cached]=await this.db.query('SELECT plan_code FROM vc_paystack_seat_plans WHERE mode=$1 AND plan_id=$2 AND computer_count=$3 AND amount=$4',[this.provider.mode,plan.id,plan.computerCount,plan.amount]);
@@ -102,7 +116,13 @@ export class BillingService {
   if(previous[0]?.status==='review'){await this.reviewPayment(reference,previous[0]);return {message:'Payment received. Support must review a computer-count change before activation. Your existing access is retained.',credited:false};}
   if(previous[0]&&previous[0].status!=='paid')throw new ReversedPaymentError();
   if(previous[0]){await this.receiptEmail(reference,previous[0]);return {message:'Payment verified. Return to verseVIO; AI access will activate automatically.',credited:false};}
-  const verified=await this.provider.call('/transaction/verify/'+encodeURIComponent(reference));
+  const verified=await this.provider.call('/transaction/verify/'+encodeURIComponent(reference)).catch(async error=>{if(order)await this.observe(reference,order.account_id,'verification','verification-error','Provider verification unavailable. No payment outcome inferred.');throw error;});
+  if(verified.reference!==reference||verified.domain!==this.provider.mode)throw new LicenseError(400,'Payment verification details do not match.');
+  if(order&&verified.status!=='success'){
+   const status=['failed','abandoned','pending','ongoing','processing','reversed','queued'].includes(verified.status)?verified.status:'unknown';
+   await this.observe(reference,order.account_id,'verification',status,'Provider-reported payment status.');
+   if(['failed','abandoned'].includes(status))await this.db.query("UPDATE vc_billing_orders SET status='failed' WHERE reference=$1 AND status IN ('pending','expired') AND NOT EXISTS(SELECT 1 FROM vc_payment_receipts WHERE reference=$1)",[reference]);
+  }
   if(verified.status!=='success')throw new LicenseError(409,"Payment is not verified yet. Pending, abandoned and failed payments do not activate AI.");
   if(verified.reference!==reference||verified.currency!=='NGN'||verified.domain!==this.provider.mode||!/^\d{1,30}$/.test(String(verified.id)))throw new LicenseError(400,"Payment verification details do not match.");
   const customer=verified.customer||{};
@@ -119,7 +139,8 @@ export class BillingService {
    }
 
   }
-  if(!order||order.mode!==this.provider.mode||Number(verified.amount)!==Number(order.amount)||normalizeEmail(customer.email)!==order.email)throw new LicenseError(400,"Payment amount, currency or account does not match the order.");
+  if(!order||order.mode!==this.provider.mode||Number(verified.amount)!==Number(order.amount)||normalizeEmail(customer.email)!==order.email){if(order)await this.observe(reference,order.account_id,'verification','mismatch','Verified payment did not match the expected order. Access not granted.');throw new LicenseError(400,"Payment amount, currency or account does not match the order.");}
+  await this.observe(reference,order.account_id,'verification','success','Payment amount, currency and customer matched the saved order.');
   if(this.provider.mode==='test'&&!this.allowTestActivation){
    if(!this.allowTestCheckout)throw new LicenseError(503,'Test payments cannot activate live AI access.');
    await this.db.transaction([

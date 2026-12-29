@@ -43,6 +43,17 @@ async function main(){process.env.SUPPORT_NOTIFICATION_EMAIL='owner@example.inva
  class UnavailableDelivery extends EmailService{get configured(){return true;}async dispatch():Promise<{configured:boolean;sent:number;failed:number}>{throw new Error('Synthetic provider outage');}}
  const offlineSupport=new SupportService(db,new UnavailableDelivery(db));const offlineTicket=await offlineSupport.create(account,{category:'general',subject:'Delivery outage fixture',description:'Complaint must remain saved.'});check(!!(await support.detail(offlineTicket.id,account.id)).request&&(await db.query("SELECT state FROM vc_email_outbox WHERE id=$1",['support-admin:created:'+offlineTicket.id]))[0].state==='queued','Mail delivery failure preserves the complaint and queued notification');
  process.env.SUPPORT_NOTIFICATION_EMAIL='unsafe@example.invalid\nBcc:other@example.invalid';check(supportNotificationEmail()===null,'Notification destination rejects header injection');delete process.env.SUPPORT_NOTIFICATION_EMAIL;check(supportNotificationEmail()===null,'No admin email is sent to an invented default destination');
+ const outreach={email:account.email,subject:'Following up your payment',body:'Please review your payment status.',clientRequestId:randomUUID()};
+ const contact=await support.contact(outreach),sameContact=await support.contact(outreach);
+ check(contact.id===sameContact.id&&(await db.query("SELECT id FROM vc_email_outbox WHERE id=$1",['support-outreach:'+contact.id])).length===1,'Dashboard outreach retry creates one conversation and email');
+ check((await support.detail(contact.id,account.id)).messages[0].role==='admin','Customer can read dashboard outreach in the ticket/chat conversation');
+ const draft=await support.whatsappDraft(contact.id,{whatsappNumber:'+234 801 234 5678',body:'Support follow-up'});
+ check(draft.url.startsWith('https://wa.me/2348012345678?text=')&&draft.message.includes('not tracked'),'WhatsApp draft uses validated international number and never claims delivery');
+ check(!(await support.detail(contact.id,account.id)).messages.some(m=>m.role==='internal'),'WhatsApp private draft stays out of customer chat');
+ for(const number of ['08012345678','abc','https://example.invalid'])await assert.rejects(()=>support.whatsappDraft(contact.id,{whatsappNumber:number,body:'Test'}));
+ check(true,'Invalid/local WhatsApp numbers rejected');
+ const before=(await db.query('SELECT id FROM vc_email_outbox')).length;await support.update(contact.id,{reply:'Ticket-only reply',sendEmail:false});
+ check((await db.query('SELECT id FROM vc_email_outbox')).length===before,'Ticket-only reply does not queue email');
  console.log(checks+' support workflow checks passed.');
  }finally{await pg.close();}}
 main().catch(error=>{console.error(error);process.exitCode=1;});
