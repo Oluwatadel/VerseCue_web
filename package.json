@@ -15,6 +15,7 @@
     "test:billing": "tsx tools/check-billing.ts",
     "test:organisations": "tsx tools/check-organisations.ts",
     "test:webhooks": "tsx tools/check-webhooks.ts",
+    "test:paystack-signatures": "tsx tools/check-paystack-signatures.ts",
     "test:account-navigation": "tsx tools/check-account-navigation.ts",
     "test:pricing": "tsx tools/check-pricing.ts",
     "test:activation-delivery": "tsx tools/check-activation-delivery.ts",
