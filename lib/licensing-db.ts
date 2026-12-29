@@ -15,7 +15,8 @@ export function licensingDb(): LicensingDb {
  } catch {
   throw new LicenseError(503,"The account database is not configured. Ask your administrator to set a valid DATABASE_URL and restart the website.");
  }
- const sql = neon(url!);
+ // Account, payment and appearance reads must never use the Next.js fetch data cache.
+ const sql = neon(url!,{fetchOptions:{cache:"no-store"}});
  return {
   query: async (text, values = []) => await sql.query(text, values) as Row[],
   transaction: async (items) => await sql.transaction(items.map((item) => sql.query(item.text, item.values || []))) as Row[][],
